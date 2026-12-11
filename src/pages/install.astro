@@ -52,13 +52,13 @@ const managers = [
   {
     id: "aur",
     label: "Arch Linux (AUR)",
-    manager: "an AUR helper",
-    install: `paru -S ${anyName}-bin`,
-    // The AUR needs no repository: a helper builds from a PKGBUILD. Nobody has
-    // published one for this family yet.
+    manager: "an AUR helper or makepkg",
+    install: "paru -S tui-tools-suite",
+    manualInstall: "git clone https://aur.archlinux.org/tui-tools-suite.git && cd tui-tools-suite && makepkg -si",
+    // Community-maintained source PKGBUILDs on the AUR (tui-<name> + tui-tools-suite).
     setup: null,
-    ready: false,
-    note: "The AUR needs no setup beyond a helper such as paru or yay. No PKGBUILD is published yet; the signed repository above is the supported route on Arch.",
+    ready: true,
+    note: "Community-maintained source PKGBUILDs built from tagged upstream releases, for users who prefer the AUR over adding a third-party repository. Install any tool individually or tui-tools-suite for the full family; inspect the PKGBUILD before building, as with any AUR package.",
   },
   {
     id: "apt",
@@ -345,12 +345,21 @@ const anyReady = managers.some((manager) => manager.ready);
                 ) : (
                   <>
                     <CommandDialog
-                      title="Then install any tool"
+                      title={manager.manualInstall ? "With an AUR helper" : "Install any tool"}
                       command={manager.install}
                       tool={anyName}
                       manager={manager.id}
-                      soon
+                      soon={!manager.ready}
                     />
+                    {manager.manualInstall && (
+                      <CommandDialog
+                        title="Or manually with git and makepkg (requires base-devel)"
+                        command={manager.manualInstall}
+                        tool={anyName}
+                        manager={manager.id}
+                        soon={!manager.ready}
+                      />
+                    )}
                     <p class="install-note">{manager.note}</p>
                   </>
                 )}
