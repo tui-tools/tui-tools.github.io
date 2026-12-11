@@ -53,12 +53,11 @@ const managers = [
     id: "aur",
     label: "Arch Linux (AUR)",
     manager: "an AUR helper",
-    install: `paru -S ${anyName}-bin`,
-    // The AUR needs no repository: a helper builds from a PKGBUILD. Nobody has
-    // published one for this family yet.
+    install: `paru -S ${anyName}   # or paru -S tui-tools-suite for the full suite`,
+    // Community-maintained source PKGBUILDs on the AUR (tui-<name> + tui-tools-suite).
     setup: null,
-    ready: false,
-    note: "The AUR needs no setup beyond a helper such as paru or yay. No PKGBUILD is published yet; the signed repository above is the supported route on Arch.",
+    ready: true,
+    note: "Community-maintained source PKGBUILDs on the AUR (no repository setup needed beyond paru/yay). Install any tool individually or tui-tools-suite for the full family; the signed repository above remains the first-party route on Arch.",
   },
   {
     id: "apt",
@@ -345,11 +344,11 @@ const anyReady = managers.some((manager) => manager.ready);
                 ) : (
                   <>
                     <CommandDialog
-                      title="Then install any tool"
+                      title="Install any tool"
                       command={manager.install}
                       tool={anyName}
                       manager={manager.id}
-                      soon
+                      soon={!manager.ready}
                     />
                     <p class="install-note">{manager.note}</p>
                   </>
